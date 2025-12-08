@@ -15,7 +15,7 @@ var optimizer = {
                 config.item.add.text(blob.name, ".progress", "100% ✔", "#679008");
                 config.item.add.text(blob.name, ".final-size", config.size(blob.size));
                 config.item.add.text(blob.name, ".percent", Math.floor(((blob.size - size) / size) * 100) + "%");
-                config.console.element.textContent += blob.name + " >> " + "optimized image is ready for download" + "\n";
+                config.console.element.textContent += blob.name + " :: " + "optimized image is ready for download" + "\n";
                 /*  */
                 config.console.element.scrollTop = config.console.element.scrollHeight || 0;
               }
@@ -33,7 +33,7 @@ var optimizer = {
       config.item.add.text(file.name, ".name", file.name);
       config.item.add.text(file.name, ".original-size", config.size(file.size));
       config.item.add.text(file.name, ".progress", "optimizing in progress, please wait...");
-      config.console.element.textContent += file.name + " >> " + "optimizing image..." + "\n";
+      config.console.element.textContent += file.name + " :: " + "optimizing image, please wait..." + "\n";
     },
     "browser-image-compression": function (file) {
       let action = function (e) {
@@ -48,7 +48,7 @@ var optimizer = {
             config.item.add.text(blob.name, ".progress", "100% ✔", "#679008");
             config.item.add.text(blob.name, ".final-size", config.size(blob.size));
             config.item.add.text(blob.name, ".percent", Math.floor(((blob.size - size) / size) * 100) + "%");
-            config.console.element.textContent += blob.name + " >> " + "optimized image is ready for download" + "\n";
+            config.console.element.textContent += blob.name + " :: " + "optimized image is ready for download" + "\n";
             /*  */
             config.console.element.scrollTop = config.console.element.scrollHeight || 0;
           }
@@ -64,7 +64,7 @@ var optimizer = {
       config.item.add.text(file.name, ".name", file.name);
       config.item.add.text(file.name, ".original-size", config.size(file.size));
       config.item.add.text(file.name, ".progress", "optimizing in progress, please wait...");
-      config.console.element.textContent += file.name + " >> " + "optimizing image..." + "\n";
+      config.console.element.textContent += file.name + " :: " + "optimizing image, please wait..." + "\n";
     },
     "pngcrush": function (file) {
       if (file.type !== "image/png") return;
@@ -115,7 +115,7 @@ var optimizer = {
             if (e.data.line.indexOf('| ') === -1) {
               config.item.add.text(this.name, ".progress", e.data.line);
               if (e.data.line) {
-                config.console.element.textContent += this.name + " >> " + e.data.line + "\n";
+                config.console.element.textContent += this.name + " :: " + e.data.line + "\n";
               }
             }
           } else if (e.data.type === "done") {
@@ -179,7 +179,7 @@ var optimizer = {
           } else if (e.data.type === "stdout") {
             config.item.add.text(this.name, ".progress", e.data.line);
             if (e.data.line) {
-              config.console.element.textContent += this.name + " >> " + e.data.line + "\n";
+              config.console.element.textContent += this.name + " :: " + e.data.line + "\n";
             }
           } else if (e.data.type === "ready") {
             worker.postMessage({
@@ -251,7 +251,7 @@ var optimizer = {
           } else if (e.data.type === "stdout") {
             config.item.add.text(this.name, ".progress", e.data.line);
             if (e.data.line) {
-              config.console.element.textContent += this.name + " >> " + e.data.line + "\n";
+              config.console.element.textContent += this.name + " :: " + e.data.line + "\n";
             }
           } else if (e.data.type === "ready") {
             worker.postMessage({

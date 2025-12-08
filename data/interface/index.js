@@ -62,7 +62,9 @@ var config  = {
       if (s >= Math.pow(2, 20)) {return (s / Math.pow(2, 20)).toFixed(1) + " MB"};
       if (s >= Math.pow(2, 10)) {return (s / Math.pow(2, 10)).toFixed(1) + " KB"};
       return s + " B";
-    } else return '';
+    } else {
+      return '';
+    }
   },
   "action": {
     "dragover": function (e) {
@@ -95,28 +97,6 @@ var config  = {
         }, 1000);
       }
     }
-  },
-  "load": function () {
-    const reload = document.getElementById("reload");
-    const support = document.getElementById("support");
-    const donation = document.getElementById("donation");
-    /*  */
-    reload.addEventListener("click", function () {
-      document.location.reload();
-    }, false);
-    /*  */
-    support.addEventListener("click", function () {
-      const url = config.addon.homepage();
-      chrome.tabs.create({"url": url, "active": true});
-    }, false);
-    /*  */
-    donation.addEventListener("click", function () {
-      const url = config.addon.homepage() + "?reason=support";
-      chrome.tabs.create({"url": url, "active": true});
-    }, false);
-    /*  */
-    config.storage.load(config.app.start);
-    window.removeEventListener("load", config.load, false);
   },
   "storage": {
     "local": {},
@@ -171,6 +151,37 @@ var config  = {
       document.documentElement.setAttribute("context", config.port.name);
     }
   },
+  "load": function () {
+    const theme = document.getElementById("theme");
+    const reload = document.getElementById("reload");
+    const support = document.getElementById("support");
+    const donation = document.getElementById("donation");
+    /*  */
+    reload.addEventListener("click", function () {
+      document.location.reload();
+    }, false);
+    /*  */
+    support.addEventListener("click", function () {
+      const url = config.addon.homepage();
+      chrome.tabs.create({"url": url, "active": true});
+    }, false);
+    /*  */
+    donation.addEventListener("click", function () {
+      const url = config.addon.homepage() + "?reason=support";
+      chrome.tabs.create({"url": url, "active": true});
+    }, false);
+    /*  */
+    theme.addEventListener("click", function () {
+      let attribute = document.documentElement.getAttribute("theme");
+      attribute = attribute === "dark" ? "light" : "dark";
+      /*  */
+      document.documentElement.setAttribute("theme", attribute);
+      config.storage.write("theme", attribute);
+    }, false);
+    /*  */
+    config.storage.load(config.app.start);
+    window.removeEventListener("load", config.load, false);
+  },
   "item": {
     "add": {
       "text": function (name, key, text, color) {
@@ -210,7 +221,7 @@ var config  = {
             /*  */
             a.href = window.URL.createObjectURL(blob);
             a.download = name;
-            a.textContent = '↓';
+            a.textContent = '⬇';
             download.setAttribute("title", "Download");
             download.appendChild(a);
           }
@@ -226,9 +237,9 @@ var config  = {
       if (d) config.drop.element.value = '';
       if (r) config.result.element.textContent = '';
       if (c) {
-        config.console.element.textContent = "PNG Optimizer is ready!\n";
-        config.console.element.textContent += "Selected optimization engine: " + title + "\n";
-        config.console.element.textContent += "To start, please drop a .png file(s) in the above area." + "\n" + "\n";
+        config.console.element.textContent = "PNG Optimizer is ready\n";
+        config.console.element.textContent += "To start, please drop a .png file(s) in the above area" + "\n" + "\n";
+        config.console.element.textContent += "Selected optimization engine :: " + title + "\n" + "\n";
       }
       /*  */
       config.resize.method();
@@ -236,7 +247,7 @@ var config  = {
     "optimize": function () {
       const files = config.drop.element.files;
       if (files && files.length) {
-        config.console.element.textContent += "Starting optimization process, please wait..." + "\n" + "\n";
+        config.console.element.textContent += "Starting the optimization process" + "\n";
         window.setTimeout(function () {
           const index = config.select.element.selectedIndex;
           const name = config.select.element[index].value || "compressor";
@@ -245,7 +256,7 @@ var config  = {
             optimizer.engines[name](file);
           }
           /*  */
-          config.console.element.textContent += "\n";
+          //config.console.element.textContent += "\n";
           config.console.element.scrollTop = config.console.element.scrollHeight || 0;
         }, 700);
       }
@@ -257,6 +268,7 @@ var config  = {
       config.console.element = document.getElementById("console");
       config.optimize.element = document.getElementById("optimize");
       /*  */
+      document.documentElement.setAttribute("theme", config.storage.read("theme") !== undefined ? config.storage.read("theme") : "light");
       config.select.element.selectedIndex = config.storage.read("selected-index") !== undefined ? config.storage.read("selected-index") : 0;
       /*  */
       config.optimize.element.addEventListener("click", function () {

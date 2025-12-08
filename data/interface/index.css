@@ -3,7 +3,7 @@ body {
   padding: 0;
   margin: auto;
   font-size: 13px;
-  font-family: monospace;
+  font-family: system-ui, sans-serif;
 }
 
 .toolbar {
@@ -29,11 +29,12 @@ body {
 }
 
 .toolbar table tr td:hover {
-  background-color: rgba(0,0,0,0.05);
+  background-color: rgb(0 0 0 / 5%);
 }
 
 .toolbar table tr td svg {
-  fill: #777;
+  fill: #555;
+  margin-top: -3px;
   pointer-events: none;
   vertical-align: middle;
 }
@@ -41,21 +42,21 @@ body {
 .console pre {
   width: auto;
   padding: 10px;
-  height: 170px;
+  height: 200px;
   color: #ececec;
   margin: 0 auto;
   font-size: 13px;
   user-select: none;
-  min-height: 170px;
-  max-height: 170px;
+  min-height: 200px;
+  max-height: 200px;
   line-height: 22px;
   overflow-x: hidden;
   overflow-y: scroll;
   white-space: pre-wrap;
   word-wrap: break-word;
-  font-family: monospace;
   box-sizing: border-box;
-  background-color: rgba(0,0,0,0.7);
+  font-family: system-ui, sans-serif;
+  background-color: rgb(0 0 0 / 75%);
 }
 
 .result {
@@ -95,9 +96,9 @@ body {
   line-height: 38px;
   white-space: nowrap;
   letter-spacing: 1px;
-  font-family: monospace;
   text-overflow: ellipsis;
   border-right: solid 1px #0000000d;
+  font-family: system-ui, sans-serif;
 }
 
 .grid-container[optimized='true'] .grid-item.original-size {
@@ -144,9 +145,9 @@ body {
   position: relative;
   text-align: center;
   box-sizing: border-box;
-  border-bottom: solid 1px #b3b3b3;
+  border-bottom: solid 1px rgb(0 0 0 / 10%);
   background: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAABHNCSVQICAgIfAhkiAAAAAlwSFlzAAAPYQAAD2EBqD+naQAAABl0RVh0U29mdHdhcmUAd3d3Lmlua3NjYXBlLm9yZ5vuPBoAAAIvSURBVHic7d2xLgRRGEfx79oRvRCFjgQVkn0QNJ5EIRGyhda7SDyHUiOhYAsiNqEk66psqGTEdUfO+XWT7Jf8i5NMscVESOJKtQeUNhjEVLO5vNj2rnnJz/u7108lNnVJU3tAcf2V2Twe37Q9e51JJxGxV2BRp0zVHqC6DADOAOAMAM4A4AwAzgDgDADOAOAMAM4A4AwAzgDgDADOAOAMAM4A4AwAzgDgDADOAOAMAM4A4AwAzgDgDADOAOAMAM4A4AwAzgDgDADOAOAMAM4A4AwAzgDgDADOAOAMAM4A4AwAzgDgDADOAOAMAM4A4AwAzgDgDADOAOAMAM4A4CafjTs+Xd7JEQc1xxSRUhM5b7S/i/vIMSywqKqcY3i0c7X98Tz5bNxbjvmUol9nVkE5//AuFiJi4Ve3dEBKefbzs68AOAOAMwA4A4AzADgDgDMAOAOAMwA4A4AzALjJfwEppVFEvqg5poScUi/lvPaD08eIuPvtPfWl2y9PtWb8lcHZylxvPH5ofZji5HDraq/ApE7xFQBnAHAGAGcAcAYAZwBwBgBnAHAGAGcAcAYAZwBwBgBnAHAGAGcAcAYAZwBwBgBnAHAGAGcAcAYAZwBwBgBnAHAGAGcAcAYAZwBwBgBnAHAGAGcAcAYAZwBwBgBnAHAGAGcAcAYAZwBwBgBnAHAGAGcAcAYAZwBwBgBnAHAGAGcAcAYA13z/k3/u/HLUW19abXv2Mt2MSsyRpO54BxisNnYwXujbAAAAAElFTkSuQmCC') no-repeat center center;
-  background-size: 27px;
+  background-size: 32px;
 }
 
 .fileio .info {
@@ -160,8 +161,8 @@ body {
   position: absolute;
   white-space: nowrap;
   pointer-events: none;
-  font-family: monospace;
   text-overflow: ellipsis;
+  font-family: system-ui, sans-serif;
 }
 
 .fileio input {
@@ -173,9 +174,9 @@ body {
   height: 100%;
   outline: none;
   font-size: 13px;
-  text-align: center;
+  text-align: left;
   box-sizing: border-box;
-  font-family: monospace;
+  font-family: system-ui, sans-serif;
 }
 
 .selector {
@@ -185,7 +186,7 @@ body {
   height: 96px;
   margin: 0 auto;
   font-size: 13px;
-  margin-top: 10px;
+  margin-top: 4px;
   box-sizing: border-box;
 }
 
@@ -195,6 +196,7 @@ body {
   font-size: 13px;
   overflow: hidden;
   text-align: left;
+  font-weight: 600;
   user-select: none;
   white-space: nowrap;
   pointer-events: none;
@@ -212,22 +214,23 @@ body {
   font-size: 13px;
   text-indent: 5px;
   font-weight: 600;
-  font-family: monospace;
-  width: calc(100% - 74px);
-  border: solid 1px #b3b3b3;
+  background-color: #fff;
+  width: calc(100% - 86px);
+  border: solid 1px rgb(0 0 0 / 25%);
+  font-family: system-ui, sans-serif;
   border-left: 0;
 }
 
 .selector #optimize {
-  width: 72px;
+  width: 84px;
   height: 42px;
   float: right;
   cursor: pointer;
   line-height: 42px;
   text-align: center;
   box-sizing: border-box;
-  border: solid 1px #b3b3b3;
   transition: 300ms ease all;
+  border: solid 1px rgb(0 0 0 / 25%);
   border-right: 0;
 }
 
@@ -238,19 +241,21 @@ body {
 }
 
 .selector #optimize:hover {
-  background-color: rgba(0,0,0,0.05);
+  background-color: rgb(0 0 0 / 5%);
 }
 
 .console {
   width: 100%;
   box-sizing: border-box;
-  border: solid 1px #b3b3b3;
+  border: solid 1px rgb(0 0 0 / 10%);
   border-right: 0;
   border-left: 0;
 }
 
 @media (max-width: 400px) {
-  .toolbar {
+  .toolbar #reload,
+  .toolbar #support,
+  .toolbar #donation {
     display: none;
   }
 }
@@ -263,6 +268,56 @@ html[context="popup"] .selector {
   margin-top: 5px;
 }
 
-html[context="webapp"] .toolbar {
+html[context="webapp"] .toolbar #reload,
+html[context="webapp"] .toolbar #support,
+html[context="webapp"] .toolbar #donation {
   display: none;
+}
+
+html[theme='dark'], 
+html[theme='dark'] body {
+  color: #ebebeb;
+  color-scheme: dark;
+  background-color: #1e1e1e;
+}
+
+html[theme='dark'] .selector select {
+  background-color: #1e1e1e;
+}
+
+html[theme='dark'] .console pre {
+  background-color: rgb(0 0 0 / 25%);
+}
+
+html[theme='dark'] .selector #optimize:hover,
+html[theme='dark'] .toolbar table tr td:hover {
+  background-color: rgb(255 255 255 / 5%);
+}
+
+html[theme='dark'] .selector .info {
+  color: #71a700;
+}
+
+html[theme='dark'] .grid-item,
+html[theme='dark'] .fileio input,
+html[theme='dark'] .fileio .info,
+html[theme='dark'] .selector select {
+  color: #ebebeb;
+}
+
+html[theme='dark'] .output,
+html[theme='dark'] .fileio,
+html[theme='dark'] .console,
+html[theme='dark'] .grid-item {
+  border-color: rgb(255 255 255 / 10%);
+}
+
+html[theme='dark'] .selector select,
+html[theme='dark'] .selector #optimize {
+  border-color: rgb(255 255 255 / 25%);
+}
+
+html[theme='dark'] .selector #optimize svg,
+html[theme='dark'] .toolbar table tr td svg {
+  fill: #ebebeb;
 }

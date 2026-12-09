@@ -1,0 +1,258 @@
+﻿html[theme='dark'],
+html[theme='dark'] body {
+  color: #f2f4ee;
+  color-scheme: dark;
+  background-color: #20231b;
+}
+
+html[theme='dark'] {
+  --accent: #96be3c;
+  --accent-dark: #a6cf4e;
+  --accent-rgb: 150, 190, 60;
+  --accent-soft: #c6e58f;
+  --accent-done: #8ab423;
+}
+
+html[theme='dark'][data-accent='black'] {
+  --accent: #c9cdc4;
+  --accent-dark: #dfe2da;
+  --accent-rgb: 201, 205, 196;
+  --accent-soft: #f2f4ee;
+  --accent-done: #c9cdc4;
+}
+
+html[theme='dark'] .filetext,
+html[theme='dark'] .grid-item,
+html[theme='dark'] .settings table tr td {
+  color: #f2f4ee;
+}
+
+html[theme='dark'] .filesub,
+html[theme='dark'] .resulthead span,
+html[theme='dark'] .consolehead,
+html[theme='dark'] .panelabel,
+html[theme='dark'] .consolehead .chev,
+html[theme='dark'] .toolbar table tr td svg {
+  color: #aab2a4;
+  fill: #aab2a4;
+}
+
+html[theme='dark'] .fileio {
+  border-color: rgba(var(--accent-rgb), 40%);
+  background-color: rgba(var(--accent-rgb), 7%);
+}
+
+html[theme='dark'] .fileio input {
+  color: #f2f4ee;
+}
+
+html[theme='dark'] .toolbar table tr td:hover,
+html[theme='dark'] #backbutton:hover,
+html[theme='dark'] #reloadbutton:hover,
+html[theme='dark'] .consolehead:hover,
+html[theme='dark'] #summary-add:hover,
+html[theme='dark'] #summary-clear:hover,
+html[theme='dark'] #compare-close:hover,
+html[theme='dark'] #compareline-close:hover {
+  background-color: rgba(var(--accent-rgb), 14%);
+}
+
+html[theme='dark'] .toolbar table tr td:hover svg,
+html[theme='dark'] #backbutton:hover svg,
+html[theme='dark'] #reloadbutton:hover svg {
+  fill: var(--accent-soft);
+}
+
+html[theme='dark'] .toolbar table {
+  border-color: rgba(255, 255, 255, 14%);
+  background-color: #2a2e23;
+}
+
+html[theme='dark'] .toolbar table tr td svg {
+  fill: #aab2a4;
+}
+
+html[theme='dark'] #cancel:hover,
+html[theme='dark'] #cancel:hover svg {
+  background-color: rgba(255, 82, 82, 15%);
+  fill: #ff5252;
+}
+
+html[theme='dark'] .selector select,
+html[theme='dark'] .settings table tr td.input input[type='number'],
+html[theme='dark'] .settings table tr td.input select {
+  color: #f2f4ee;
+  background-color: #2a2e23;
+  border-color: rgba(var(--accent-rgb), 32%);
+}
+
+html[theme='dark'] .selector #optimize,
+html[theme='dark'] .toggle span[data-active='true'] {
+  background-color: var(--accent);
+  border-color: var(--accent);
+}
+
+html[theme='dark'][data-accent='black'] .selector #optimize,
+html[theme='dark'][data-accent='black'] .selector #optimize span,
+html[theme='dark'][data-accent='black'] .selector #optimize svg,
+html[theme='dark'][data-accent='black'] .toggle span[data-active='true'] {
+  color: #20231b;
+  fill: #20231b;
+}
+
+html[theme='dark'] .chip {
+  color: var(--accent-soft);
+  background-color: rgba(var(--accent-rgb), 18%);
+}
+
+html[theme='dark'] #summary-add,
+html[theme='dark'] #summary-clear {
+  color: #f2f4ee;
+  background-color: #2a2e23;
+  border-color: rgba(255, 255, 255, 14%);
+}
+
+html[theme='dark'] .resulthead {
+  color: #aab2a4;
+  background-color: #20231b;
+}
+
+html[theme='dark'] .output {
+  background-color: #2a2e23;
+  border-color: rgba(255, 255, 255, 10%);
+  border-left-color: rgba(255, 255, 255, 20%);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 40%);
+}
+
+html[theme='dark'] .output:hover {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 55%);
+}
+
+html[theme='dark'] .output[data-state='done'] {
+  border-left-color: var(--accent-done);
+}
+
+html[theme='dark'] .output[data-state='failed'] {
+  border-left-color: #ff5252;
+  background-color: rgba(255, 82, 82, 6%);
+}
+
+html[theme='dark'] .output[data-state='skipped'] {
+  border-left-color: #ffa040;
+  background-color: rgba(255, 160, 64, 6%);
+}
+
+html[theme='dark'] .output[data-state='cancelled'] {
+  border-left-color: #757575;
+  background-color: rgba(255, 255, 255, 4%);
+}
+
+html[theme='dark'] .grid-container[optimized='true'] .grid-item.original-size {
+  color: #ff8a80;
+}
+
+html[theme='dark'] .grid-container[optimized='true'] .grid-item.final-size {
+  color: #82aaff;
+}
+
+html[theme='dark'] .output .act svg {
+  fill: #aab2a4;
+}
+
+html[theme='dark'] .output .act:hover {
+  background-color: rgba(var(--accent-rgb), 16%);
+}
+
+html[theme='dark'] .output .act:hover svg,
+html[theme='dark'] .output .download a svg,
+html[theme='dark'] .output .download a {
+  fill: var(--accent-soft);
+  color: var(--accent-soft);
+}
+
+html[theme='dark'] .output .act:focus-visible {
+  outline-color: rgba(255, 255, 255, 55%);
+}
+
+html[theme='dark'] .output .copy[data-copied='true'] svg.check {
+  fill: var(--accent-soft);
+}
+
+html[theme='dark'] .consolebox pre {
+  color: var(--accent-soft);
+  background-color: #171a12;
+}
+
+html[data-accent='black'] .consolebox pre {
+  color: #d0d0d0;
+  background-color: #1b1b1b;
+}
+
+html[theme='dark'] .settings {
+  background-color: #20231b;
+}
+
+html[theme='dark'] .settingshead {
+  background-color: #20231b;
+}
+
+html[theme='dark'] .settings table tr td {
+  border-bottom-color: rgba(255, 255, 255, 9%);
+}
+
+html[theme='dark'] .settings table tr td.section {
+  color: var(--accent-soft);
+  background-color: rgba(var(--accent-rgb), 14%);
+}
+
+html[theme='dark'] .settings table tr td.input .action {
+  color: var(--accent-soft);
+  background-color: #2a2e23;
+  border-color: rgba(var(--accent-rgb), 28%);
+}
+
+html[theme='dark'] .settings table tr td.input .action:hover {
+  background-color: rgba(var(--accent-rgb), 18%);
+}
+
+html[theme='dark'] .compare {
+  background-color: rgba(10, 12, 6, 72%);
+}
+
+html[theme='dark'] .comparecard {
+  background-color: #2a2e23;
+  border-color: rgba(255, 255, 255, 18%);
+}
+
+html[theme='dark'] .comparehead,
+html[theme='dark'] .comparelinehead {
+  border-bottom-color: rgba(255, 255, 255, 10%);
+}
+
+html[theme='dark'] #compare-sizes,
+html[theme='dark'] #compareline-sizes {
+  color: var(--accent-soft);
+}
+
+html[theme='dark'] .compareline {
+  background-color: #2a2e23;
+  border-color: rgba(255, 255, 255, 12%);
+}
+
+html[theme='dark'] .toggle span {
+  border-color: rgba(255, 255, 255, 16%);
+}
+
+html[theme='dark'] .zoom {
+  color: #aab2a4;
+}
+
+html[theme='dark'] .comparebox,
+html[theme='dark'] .panebox {
+  background-image: conic-gradient(rgba(255, 255, 255, 9%) 0 25%, transparent 0 50%, rgba(255, 255, 255, 9%) 0 75%, transparent 0);
+}
+
+html[theme='dark'] :focus-visible {
+  outline: 1px solid rgba(255, 255, 255, 55%);
+  outline-offset: -2px;
+}

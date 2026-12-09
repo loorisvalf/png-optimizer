@@ -1,85 +1,152 @@
 var optimizer = {
   "engines": {
-    "compressor": function (file) {
-      let action = function (e) {
-        e.target.remove();
-        /*  */
+    "compressor": function (file, finished) {
+      config.item.add.template(file.key, file.name, file.size);
+      config.item.add.text(file.key, ".name", file.name);
+      config.item.add.text(file.key, ".original-size", config.size(file.size));
+      config.item.add.text(file.key, ".progress", "optimizing in progress, please wait...");
+      config.app.thumb(file);
+      config.log(file.name + " :: " + "optimizing image, please wait...");
+      /*  */
+      config.queue.hold(file, function () {
+        file.cancelled = true;
+      });
+      /*  */
+      let action = function () {
         new Compressor(file, {
-          error (e) {},
+          "convertSize": Infinity,
+          error (e) {
+            config.item.add.failed(file.key, file.name, (e && e.message) || "unknown error");
+            config.app.finished(file, null);
+            config.queue.release(file);
+            finished();
+          },
           success (blob) {
+            if (file.cancelled) return;
             if (blob) {
-              let output = document.getElementById("png-optimizer-item-id-" + blob.name);
-              if (output) {
-                let size = parseInt(output.getAttribute("size"));
-                config.item.add.download.link(blob.name, blob);
-                config.item.add.text(blob.name, ".progress", "100% ✔", "#679008");
-                config.item.add.text(blob.name, ".final-size", config.size(blob.size));
-                config.item.add.text(blob.name, ".percent", Math.floor(((blob.size - size) / size) * 100) + "%");
-                config.console.element.textContent += blob.name + " :: " + "optimized image is ready for download" + "\n";
-                /*  */
-                config.console.element.scrollTop = config.console.element.scrollHeight || 0;
-              }
+              config.item.add.done(file, blob).then(function (sizes) {
+                config.app.finished(file, sizes);
+                config.queue.release(file);
+                finished();
+              });
+            } else {
+              config.item.add.failed(file.key, file.name, "engine returned no output");
+              config.app.finished(file, null);
+              config.queue.release(file);
+              finished();
             }
           }
         });
       };
       /*  */
-      let script = document.createElement("script");
-      script.src = chrome.runtime.getURL("/data/interface/vendor/compressor/compressor.js");
-      document.body.appendChild(script);
-      script.onload = action;
-      /*  */
-      config.item.add.template(file.name, file.size);
-      config.item.add.text(file.name, ".name", file.name);
-      config.item.add.text(file.name, ".original-size", config.size(file.size));
-      config.item.add.text(file.name, ".progress", "optimizing in progress, please wait...");
-      config.console.element.textContent += file.name + " :: " + "optimizing image, please wait..." + "\n";
+      if (typeof Compressor === "undefined") {
+        let script = document.createElement("script");
+        script.src = chrome.runtime.getURL("/data/interface/vendor/compressor/compressor.js");
+        script.onload = action;
+        script.onerror = function () {
+          config.item.add.failed(file.key, file.name, "engine could not be loaded");
+          config.app.finished(file, null);
+          config.queue.release(file);
+          finished();
+        };
+        document.body.appendChild(script);
+      } else {
+        action();
+      }
     },
-    "browser-image-compression": function (file) {
-      let action = function (e) {
-        e.target.remove();
-        /*  */
+    "browser-image-compression": function (file, finished) {
+      config.item.add.template(file.key, file.name, file.size);
+      config.item.add.text(file.key, ".name", file.name);
+      config.item.add.text(file.key, ".original-size", config.size(file.size));
+      config.item.add.text(file.key, ".progress", "optimizing in progress, please wait...");
+      config.app.thumb(file);
+      config.log(file.name + " :: " + "optimizing image, please wait...");
+      /*  */
+      config.queue.hold(file, function () {
+        file.cancelled = true;
+        if (file.controller) file.controller.abort();
+      });
+      /*  */
+      let action = function () {
         let context = document.documentElement.getAttribute("context");
-        new imageCompression(file, {"useWebWorker": context === "webapp"}).then(function (blob) {
-          let output = document.getElementById("png-optimizer-item-id-" + blob.name);
-          if (output) {
-            let size = parseInt(output.getAttribute("size"));
-            config.item.add.download.link(blob.name, blob);
-            config.item.add.text(blob.name, ".progress", "100% ✔", "#679008");
-            config.item.add.text(blob.name, ".final-size", config.size(blob.size));
-            config.item.add.text(blob.name, ".percent", Math.floor(((blob.size - size) / size) * 100) + "%");
-            config.console.element.textContent += blob.name + " :: " + "optimized image is ready for download" + "\n";
-            /*  */
-            config.console.element.scrollTop = config.console.element.scrollHeight || 0;
+        file.controller = new AbortController();
+        const options = {"useWebWorker": context === "webapp", "signal": file.controller.signal};
+        const maxsize = config.storage.read("bic.maxsize");
+        if (maxsize !== undefined && maxsize !== '') {
+          options.maxSizeMB = Number(maxsize);
+        }
+        /*  */
+        new imageCompression(file, options).then(function (blob) {
+          if (file.cancelled) return;
+          if (blob) {
+            config.item.add.done(file, blob).then(function (sizes) {
+              config.app.finished(file, sizes);
+              config.queue.release(file);
+              finished();
+            });
+          } else {
+            config.item.add.failed(file.key, file.name, "engine returned no output");
+            config.app.finished(file, null);
+            config.queue.release(file);
+            finished();
           }
+        }).catch(function (e) {
+          if (file.cancelled) return;
+          config.item.add.failed(file.key, file.name, (e && e.message) || "unknown error");
+          config.app.finished(file, null);
+          config.queue.release(file);
+          finished();
         });
       };
       /*  */
-      let script = document.createElement("script");
-      script.src = chrome.runtime.getURL("/data/interface/vendor/browser-image-compression/browser-image-compression.js");
-      document.body.appendChild(script);
-      script.onload = action;
-      /*  */
-      config.item.add.template(file.name, file.size);
-      config.item.add.text(file.name, ".name", file.name);
-      config.item.add.text(file.name, ".original-size", config.size(file.size));
-      config.item.add.text(file.name, ".progress", "optimizing in progress, please wait...");
-      config.console.element.textContent += file.name + " :: " + "optimizing image, please wait..." + "\n";
+      if (typeof imageCompression === "undefined") {
+        let script = document.createElement("script");
+        script.src = chrome.runtime.getURL("/data/interface/vendor/browser-image-compression/browser-image-compression.js");
+        script.onload = action;
+        script.onerror = function () {
+          config.item.add.failed(file.key, file.name, "engine could not be loaded");
+          config.app.finished(file, null);
+          config.queue.release(file);
+          finished();
+        };
+        document.body.appendChild(script);
+      } else {
+        action();
+      }
     },
-    "pngcrush": function (file) {
-      if (file.type !== "image/png") return;
+    "pngcrush": function (file, finished) {
+      config.item.add.template(file.key, file.name, file.size);
+      config.item.add.text(file.key, ".name", file.name);
+      config.item.add.text(file.key, ".original-size", config.size(file.size));
+      config.item.add.text(file.key, ".progress", "optimizing in progress, please wait...");
+      config.app.thumb(file);
+      config.log(file.name + " :: " + "optimizing image, please wait...");
       /*  */
-      config.item.add.template(file.name, file.size);
-      config.item.add.text(file.name, ".name", file.name);
-      config.item.add.text(file.name, ".original-size", config.size(file.size));
+      if (file.type !== "image/png") {
+        config.item.add.skipped(file.key, file.name, "not a png file");
+        config.app.finished(file, null);
+        config.queue.release(file);
+        finished();
+        return;
+      }
+      let worker = null;
+      /*  */
+      config.queue.hold(file, function () {
+        file.cancelled = true;
+        if (worker) worker.terminate();
+      });
       /*  */
       let reader = new FileReader();
-      reader.name = file.name;
-      reader.size = file.size;
+      reader.onerror = function () {
+        config.item.add.failed(file.key, file.name, "file could not be read");
+        config.app.finished(file, null);
+        config.queue.release(file);
+        finished();
+      };
       /*  */
       reader.readAsArrayBuffer(file);
       reader.addEventListener("load", async function (e) {
-        let worker = null;
+        if (file.cancelled) return;
         let context = document.documentElement.getAttribute("context");
         let url = chrome.runtime.getURL("/data/interface/vendor/pngcrush/worker.js");
         /*  */
@@ -90,7 +157,7 @@ var optimizer = {
           /*  */
           worker = new Worker(URL.createObjectURL(responseblob));
           worker.postMessage({
-            "type": "import", 
+            "type": "import",
             "path": chrome.runtime.getURL("/data/interface/vendor/pngcrush/")
           });
         } else {
@@ -100,31 +167,46 @@ var optimizer = {
             "type": "import"
           });
         }
+        if (file.cancelled) {
+          worker.terminate();
+          return;
+        }
         /*  */
-        worker.name = this.name;
-        worker.size = this.size;
         worker.input = new Uint8Array(e.target.result);
         /*  */
+        worker.onerror = function () {
+          config.item.add.failed(file.key, file.name, "engine error");
+          config.app.finished(file, null);
+          config.queue.release(file);
+          finished();
+        };
+        /*  */
         worker.onmessage = function (e) {
-          if (e.data.type === "start") {
-            config.console.element.textContent += '';
-          } else if (e.data.type === "ready") {
-            worker.postMessage({"type": "file", "data": this.input});
+          if (e.data.type === "ready") {
+            worker.postMessage({"type": "file", "data": worker.input});
             worker.postMessage({"type": "command", "command": "action"});
           } else if (e.data.type === "stdout") {
             if (e.data.line.indexOf('| ') === -1) {
-              config.item.add.text(this.name, ".progress", e.data.line);
+              config.item.add.text(file.key, ".progress", e.data.line);
               if (e.data.line) {
-                config.console.element.textContent += this.name + " :: " + e.data.line + "\n";
+                config.log(file.name + " :: " + e.data.line);
               }
             }
           } else if (e.data.type === "done") {
-            let blob = new Blob([e.data.data], {"type": "image/png"});
-            /*  */
-            config.item.add.download.link(this.name, blob);
-            config.item.add.text(this.name, ".progress", "100% ✔", "#679008");
-            config.item.add.text(this.name, ".final-size", config.size(blob.size));
-            config.item.add.text(this.name, ".percent", Math.floor(((blob.size - this.size) / this.size) * 100) + "%");
+            if (e.data.data) {
+              let blob = new Blob([e.data.data], {"type": "image/png"});
+              /*  */
+              config.item.add.done(file, blob).then(function (sizes) {
+                config.app.finished(file, sizes);
+                config.queue.release(file);
+                finished();
+              });
+            } else {
+              config.item.add.failed(file.key, file.name, "engine returned no output");
+              config.app.finished(file, null);
+              config.queue.release(file);
+              finished();
+            }
             if (e.target) {
               e.target.terminate();
             }
@@ -134,20 +216,39 @@ var optimizer = {
         };
       }, false);
     },
-    "pngquant": function (file) {
-      if (file.type !== "image/png") return;
+    "pngquant": function (file, finished) {
+      config.item.add.template(file.key, file.name, file.size);
+      config.item.add.text(file.key, ".name", file.name);
+      config.item.add.text(file.key, ".original-size", config.size(file.size));
+      config.item.add.text(file.key, ".progress", "optimizing in progress, please wait...");
+      config.app.thumb(file);
+      config.log(file.name + " :: " + "optimizing image, please wait...");
       /*  */
-      config.item.add.template(file.name, file.size);
-      config.item.add.text(file.name, ".name", file.name);
-      config.item.add.text(file.name, ".original-size", config.size(file.size));
+      if (file.type !== "image/png") {
+        config.item.add.skipped(file.key, file.name, "not a png file");
+        config.app.finished(file, null);
+        config.queue.release(file);
+        finished();
+        return;
+      }
+      let worker = null;
+      /*  */
+      config.queue.hold(file, function () {
+        file.cancelled = true;
+        if (worker) worker.terminate();
+      });
       /*  */
       let reader = new FileReader();
-      reader.name = file.name;
-      reader.size = file.size;
+      reader.onerror = function () {
+        config.item.add.failed(file.key, file.name, "file could not be read");
+        config.app.finished(file, null);
+        config.queue.release(file);
+        finished();
+      };
       /*  */
       reader.readAsArrayBuffer(file);
       reader.addEventListener("load", async function (e) {
-        let worker = null;
+        if (file.cancelled) return;
         let context = document.documentElement.getAttribute("context");
         let url = chrome.runtime.getURL("/data/interface/vendor/pngquant/worker.js");
         /*  */
@@ -158,45 +259,70 @@ var optimizer = {
           /*  */
           worker = new Worker(URL.createObjectURL(responseblob));
           worker.postMessage({
-            "type": "import", 
+            "type": "import",
             "path": chrome.runtime.getURL("/data/interface/vendor/pngquant/")
           });
         } else {
-          worker = new Worker(url);        
+          worker = new Worker(url);
           worker.postMessage({
             "path": '',
             "type": "import"
           });
         }
+        if (file.cancelled) {
+          worker.terminate();
+          return;
+        }
         /*  */
-        worker.name = this.name;
-        worker.size = this.size;
         worker.input = new Uint8Array(e.target.result);
         /*  */
+        worker.onerror = function () {
+          config.item.add.failed(file.key, file.name, "engine error");
+          config.app.finished(file, null);
+          config.queue.release(file);
+          finished();
+        };
+        /*  */
         worker.onmessage = function (e) {
-          if (e.data.type === "start") {
-            config.console.element.textContent += '';
-          } else if (e.data.type === "stdout") {
-            config.item.add.text(this.name, ".progress", e.data.line);
-            if (e.data.line) {
-              config.console.element.textContent += this.name + " :: " + e.data.line + "\n";
+          if (e.data.type === "ready") {
+            let options = {};
+            const quality = config.storage.read("pngquant.quality");
+            const speed = config.storage.read("pngquant.speed");
+            if (quality && quality.min !== '' && quality.max !== '') {
+              options.quality = quality.min + "-" + quality.max;
             }
-          } else if (e.data.type === "ready") {
+            if (speed !== undefined && speed !== '') {
+              options.speed = String(speed);
+            }
+            /*  */
             worker.postMessage({
-              "arguments": {},
+              "arguments": options,
               "type": "command",
               "file": {
-                "data": this.input,
+                "data": worker.input,
                 "name": "input.png"
               }
             });
+          } else if (e.data.type === "stdout") {
+            config.item.add.text(file.key, ".progress", e.data.line);
+            if (e.data.line) {
+              config.log(file.name + " :: " + e.data.line);
+            }
           } else if (e.data.type === "done") {
-            let blob = new Blob([e.data.data.data], {"type": "image/png"});
-            /*  */
-            config.item.add.download.link(this.name, blob);
-            config.item.add.text(this.name, ".progress", "100% ✔", "#679008");
-            config.item.add.text(this.name, ".final-size", config.size(blob.size));
-            config.item.add.text(this.name, ".percent", Math.floor(((blob.size - this.size) / this.size) * 100) + "%");
+            if (e.data.data && e.data.data.data) {
+              let blob = new Blob([e.data.data.data], {"type": "image/png"});
+              /*  */
+              config.item.add.done(file, blob).then(function (sizes) {
+                config.app.finished(file, sizes);
+                config.queue.release(file);
+                finished();
+              });
+            } else {
+              config.item.add.failed(file.key, file.name, "engine returned no output (quality limit refused the image)");
+              config.app.finished(file, null);
+              config.queue.release(file);
+              finished();
+            }
             if (e.target) {
               e.target.terminate();
             }
@@ -206,20 +332,39 @@ var optimizer = {
         };
       }, false);
     },
-    "optipng": function (file) {
-      if (file.type !== "image/png") return;
+    "optipng": function (file, finished) {
+      config.item.add.template(file.key, file.name, file.size);
+      config.item.add.text(file.key, ".name", file.name);
+      config.item.add.text(file.key, ".original-size", config.size(file.size));
+      config.item.add.text(file.key, ".progress", "optimizing in progress, please wait...");
+      config.app.thumb(file);
+      config.log(file.name + " :: " + "optimizing image, please wait...");
       /*  */
-      config.item.add.template(file.name, file.size);
-      config.item.add.text(file.name, ".name", file.name);
-      config.item.add.text(file.name, ".original-size", config.size(file.size));
+      if (file.type !== "image/png") {
+        config.item.add.skipped(file.key, file.name, "not a png file");
+        config.app.finished(file, null);
+        config.queue.release(file);
+        finished();
+        return;
+      }
+      let worker = null;
+      /*  */
+      config.queue.hold(file, function () {
+        file.cancelled = true;
+        if (worker) worker.terminate();
+      });
       /*  */
       let reader = new FileReader();
-      reader.name = file.name;
-      reader.size = file.size;
+      reader.onerror = function () {
+        config.item.add.failed(file.key, file.name, "file could not be read");
+        config.app.finished(file, null);
+        config.queue.release(file);
+        finished();
+      };
       /*  */
       reader.readAsArrayBuffer(file);
       reader.addEventListener("load", async function (e) {
-        let worker = null;
+        if (file.cancelled) return;
         let context = document.documentElement.getAttribute("context");
         let url = chrome.runtime.getURL("/data/interface/vendor/optipng/worker.js");
         /*  */
@@ -228,47 +373,68 @@ var optimizer = {
           let responsecode = await response.text();
           let responseblob = new Blob([responsecode], {"type": "text/javascript"});
           /*  */
-          worker = new Worker(URL.createObjectURL(responseblob));        
+          worker = new Worker(URL.createObjectURL(responseblob));
           worker.postMessage({
-            "type": "import", 
+            "type": "import",
             "path": chrome.runtime.getURL("/data/interface/vendor/optipng/")
           });
         } else {
-          worker = new Worker(url);        
+          worker = new Worker(url);
           worker.postMessage({
             "path": '',
             "type": "import"
           });
         }
+        if (file.cancelled) {
+          worker.terminate();
+          return;
+        }
         /*  */
-        worker.name = this.name;
-        worker.size = this.size;
         worker.input = new Uint8Array(e.target.result);
         /*  */
+        worker.onerror = function () {
+          config.item.add.failed(file.key, file.name, "engine error");
+          config.app.finished(file, null);
+          config.queue.release(file);
+          finished();
+        };
+        /*  */
         worker.onmessage = function (e) {
-          if (e.data.type === "start") {
-            config.console.element.textContent += '';
-          } else if (e.data.type === "stdout") {
-            config.item.add.text(this.name, ".progress", e.data.line);
-            if (e.data.line) {
-              config.console.element.textContent += this.name + " :: " + e.data.line + "\n";
+          if (e.data.type === "ready") {
+            let args = [];
+            const level = config.storage.read("optipng.level");
+            if (level !== undefined && level !== '') {
+              args.push("-o" + level);
             }
-          } else if (e.data.type === "ready") {
+            /*  */
             worker.postMessage({
-              "arguments": {},
+              "arguments": args,
               "type": "command",
               "file": {
-                "data": this.input,
+                "data": worker.input,
                 "name": "input.png"
               }
             });
+          } else if (e.data.type === "stdout") {
+            config.item.add.text(file.key, ".progress", e.data.line);
+            if (e.data.line) {
+              config.log(file.name + " :: " + e.data.line);
+            }
           } else if (e.data.type === "done") {
-            let blob = new Blob([e.data.data.data], {"type": "image/png"});
-            /*  */
-            config.item.add.download.link(this.name, blob);
-            config.item.add.text(this.name, ".progress", "100% ✔", "#679008");
-            config.item.add.text(this.name, ".final-size", config.size(blob.size));
-            config.item.add.text(this.name, ".percent", Math.floor(((blob.size - this.size) / this.size) * 100) + "%");
+            if (e.data.data && e.data.data.data) {
+              let blob = new Blob([e.data.data.data], {"type": "image/png"});
+              /*  */
+              config.item.add.done(file, blob).then(function (sizes) {
+                config.app.finished(file, sizes);
+                config.queue.release(file);
+                finished();
+              });
+            } else {
+              config.item.add.failed(file.key, file.name, "engine returned no output");
+              config.app.finished(file, null);
+              config.queue.release(file);
+              finished();
+            }
             if (e.target) {
               e.target.terminate();
             }
@@ -277,6 +443,96 @@ var optimizer = {
           config.console.element.scrollTop = config.console.element.scrollHeight || 0;
         };
       }, false);
+    },
+    "best": function (file, finished) {
+      config.item.add.template(file.key, file.name, file.size);
+      config.item.add.text(file.key, ".name", file.name);
+      config.item.add.text(file.key, ".original-size", config.size(file.size));
+      config.item.add.text(file.key, ".progress", "testing all engines, please wait...");
+      config.app.thumb(file);
+      config.log(file.name + " :: " + "testing all engines, please wait...");
+      /*  */
+      const engines = ["compressor", "pngquant", "optipng"];
+      const results = [];
+      const realkey = file.key;
+      let index = 0;
+      let kept = false;
+      /*  */
+      config.queue.hold(file, function () {
+        file.cancelled = true;
+      });
+      /*  */
+      const finish = function () {
+        if (results.length) {
+          const winner = results.reduce(function (a, b) {
+            return b.blob.size < a.blob.size ? b : a;
+          });
+          /*  */
+          config.log("best :: " + winner.engine + " wins with " + config.size(winner.blob.size));
+          config.item.add.done(file, winner.blob, winner.engine).then(function (sizes) {
+            config.app.finished(file, sizes);
+            config.queue.release(file);
+            finished();
+          });
+        } else if (kept) {
+          config.item.add.done(file, file).then(function (sizes) {
+            config.app.finished(file, sizes);
+            config.queue.release(file);
+            finished();
+          });
+        } else {
+          config.item.add.failed(file.key, file.name, "all engines failed or made no gain");
+          config.app.finished(file, null);
+          config.queue.release(file);
+          finished();
+        }
+      };
+      /*  */
+      const step = function () {
+        if (file.cancelled) return;
+        if (index >= engines.length) {
+          finish();
+          return;
+        }
+        /*  */
+        const engine = engines[index];
+        index += 1;
+        config.item.add.text(realkey, ".progress", "testing " + engine + " (" + index + "/" + engines.length + ")...");
+        file.key = realkey + "::" + engine;
+        /*  */
+        optimizer.engines[engine](file, function () {
+          const row = document.getElementById("png-optimizer-item-id-" + file.key);
+          /*  */
+          if (row) {
+            const link = row.querySelector(".download a");
+            const url = row.getAttribute("bloburl");
+            /*  */
+            if (link && url) {
+              fetch(url).then(function (r) {
+                return r.blob();
+              }).then(function (blob) {
+                results.push({"engine": engine, "blob": blob});
+                config.log("best :: " + engine + " produced " + config.size(blob.size));
+                config.blob.revoke(url);
+                row.remove();
+                file.key = realkey;
+                step();
+              });
+              return;
+            }
+            /*  */
+            config.blob.revoke(row.getAttribute("bloburl"));
+            if (row.getAttribute("data-state") === "done") kept = true;
+            row.remove();
+          }
+          /*  */
+          config.log("best :: " + engine + " failed or made no gain");
+          file.key = realkey;
+          step();
+        });
+      };
+      /*  */
+      step();
     }
   }
 };

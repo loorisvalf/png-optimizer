@@ -41,6 +41,7 @@
 							}
 							/*  */
 							postMessage({"type": "ready"});
+						break;
 						case "command":
 							if (e.data.command === "action") {
 								postMessage({"type": "start"});

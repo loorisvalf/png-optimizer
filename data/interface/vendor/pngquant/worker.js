@@ -19,6 +19,7 @@
 							}
 							/*  */
 							postMessage({"type": "ready"});
+						break;
 						case "command":            
               var Module = {
                 "print": print,
